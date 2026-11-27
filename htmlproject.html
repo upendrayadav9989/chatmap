@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChaatMap | Discover Hyderabad Street Food</title>
+  <meta name="description" content="Explore Hyderabad street-food vendors, filter by neighbourhood and speciality, view sample hygiene indicators, and share community observations." />
+  <meta name="theme-color" content="#142219" />
+
+  <!-- Map stylesheet -->
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <!-- Your CSS -->
+  <link rel="stylesheet" href="htmlproject.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a class="brand" href="#" data-view="discover">
+      <span class="brand-icon">C</span>
+      <span>chaat<span class="green">map</span>
+        <small>STREET FOOD, TRUSTED</small>
+      </span>
+    </a>
+
+    <p class="side-heading">DISCOVER</p>
+
+    <button class="nav-item active" data-view="discover">
+      <span>⌖</span> Explore Vendors
+    </button>
+
+    <button class="nav-item" data-view="trails">
+      <span>♧</span> Food Trails
+    </button>
+
+    <button class="nav-item" data-view="reviews">
+      <span>✎</span> Community Reviews
+    </button>
+
+    <a href="login.html" class="nav-item" id="navAuthLink" style="text-decoration: none; display: flex; align-items: center;">
+      <span>👤</span> <span id="navAuthText">Sign In / Register</span>
+    </a>
+
+    <div class="side-card">
+      <div>✦</div>
+      <h3>Eat local. Eat safer.</h3>
+      <p>Discover local street food and share hygiene observations.</p>
+    </div>
+
+    <div class="side-bottom">
+      <span class="live-dot"></span> COMMUNITY POWERED
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HYDERABAD, INDIA</p>
+        <h2>Your Street Food Map</h2>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="top-label">GOOD FOOD, BETTER CHOICES</div>
+        <a href="login.html" id="topAuthBtn" style="text-decoration: none; background: var(--lime); color: var(--dark); font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: 0.2s;">
+          <span>👤</span> <span id="topAuthText">Sign In</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- DISCOVER TAB -->
+    <section id="discoverView" class="view">
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">THE STREET FOOD COMPASS</p>
+          <h1>Find your next<br><em>favourite bite.</em></h1>
+          <p class="hero-description">
+            Explore local food stalls, compare hygiene scores
+            and discover the flavours of Hyderabad.
+          </p>
+
+          <div class="search-box">
+            <input id="searchInput" type="search" aria-label="Search vendors by name, area, or food"
+              placeholder="Search pani puri, dosa, vendor...">
+            <button id="searchBtn">Search</button>
+          </div>
+        </div>
+
+        <div class="hero-food">🥘</div>
+      </section>
+
+      <!-- STATISTICS -->
+      <section class="stats">
+        <div class="stat-card">
+          <span>🍴</span>
+          <div><h2 id="vendorCount">20</h2><p>LOCAL VENDORS</p></div>
+        </div>
+        <div class="stat-card">
+          <span>⭐</span>
+          <div><h2 id="reviewCount">0</h2><p>COMMUNITY REVIEWS</p></div>
+        </div>
+        <div class="stat-card">
+          <span>📍</span>
+          <div><h2 id="neighborhoodCount">0</h2><p>NEIGHBOURHOODS</p></div>
+        </div>
+        <div class="stat-card">
+          <span>✓</span>
+          <div><h2>4</h2><p>HYGIENE CHECKS</p></div>
+        </div>
+      </section>
+
+      <div class="section-title">
+        <div>
+          <p class="eyebrow">CURATED FOR YOUR CRAVINGS</p>
+          <h2>Explore the streets</h2>
+        </div>
+        <span class="muted">Demonstration listings · verify details before visiting</span>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filters">
+        <select id="areaFilter">
+          <option value="">All neighbourhoods</option>
+        </select>
+
+        <select id="foodFilter">
+          <option value="">All specialties</option>
+          <option value="Pani Puri">Pani Puri</option>
+          <option value="Dosa">Dosa</option>
+          <option value="Chaat">Chaat</option>
+          <option value="Pav Bhaji">Pav Bhaji</option>
+          <option value="Momos">Momos</option>
+          <option value="Mirchi Bajji">Mirchi Bajji</option>
+          <option value="Idli">Idli</option>
+        </select>
+
+        <select id="sortFilter">
+          <option value="score">Highest hygiene score</option>
+          <option value="price">Lowest price</option>
+          <option value="name">Vendor name</option>
+        </select>
+
+        <button id="resetFilters" class="reset-btn">Reset ↺</button>
+      </div>
+
+      <!-- VENDORS AND MAP -->
+      <div class="content-grid">
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h3>Street food places</h3>
+            <span id="resultCount">20 places</span>
+          </div>
+
+          <div id="vendorList"></div>
+
+          <div id="emptyState" class="empty-state hidden">
+            No places found. Try another search.
+          </div>
+        </section>
+
+        <section class="map-panel">
+          <div class="map-heading">
+            <div>
+              <h3>Explore Hyderabad Map</h3>
+              <p>Click a marker to view vendor details</p>
+            </div>
+            <span>📍 Vendors</span>
+          </div>
+
+          <div id="map" role="region" aria-label="Interactive map of sample street food vendors"></div>
+
+          <div id="mapFallback" class="map-fallback hidden">
+            <p>Map could not load. You can still open vendor locations:</p>
+            <div id="mapLinks"></div>
+          </div>
+
+          <p class="map-credit">
+            Map data © OpenStreetMap contributors
+          </p>
+        </section>
+
+      </div>
+
+      <section class="bottom-banner">
+        <div>
+          <p class="eyebrow">A LITTLE FOOD ADVENTURE</p>
+          <h2>Take the Chaat Trail</h2>
+          <p>Discover popular street food stops around Hyderabad.</p>
+        </div>
+        <button class="primary-btn" id="openTrails">
+          Explore Food Trails →
+        </button>
+      </section>
+
+    </section>
+
+    <!-- FOOD TRAILS TAB -->
+    <section id="trailsView" class="view hidden">
+      <div class="page-heading">
+        <p class="eyebrow">WALK, TASTE, DISCOVER</p>
+        <h1>Food Trails<span>.</span></h1>
+        <p>Explore food stops grouped by Hyderabad neighbourhood.</p>
+      </div>
+
+      <div id="trailCards" class="trail-grid"></div>
+    </section>
+
+    <!-- COMMUNITY REVIEWS TAB -->
+    <section id="reviewsView" class="view hidden">
+      <div class="page-heading">
+        <p class="eyebrow">YOUR VOICE MATTERS</p>
+        <h1>Community Reviews<span>.</span></h1>
+        <p>Read hygiene observations submitted by visitors.</p>
+      </div>
+
+      <div id="communityReviews"></div>
+    </section>
+
+    <footer>
+      CHAATMAP © 2026
+      <span>Student demonstration project · Sample listings and simulated account flows</span>
+    </footer>
+
+  </main>
+</div>
+
+<!-- VENDOR DETAILS MODAL -->
+<div id="vendorModal" class="modal hidden">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-box">
+    <button class="close-btn" data-close>×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div id="reviewModal" class="modal hidden">
+  <div class="modal-backdrop" data-close></div>
+
+  <div class="modal-box">
+    <button class="close-btn" data-close>×</button>
+
+    <p class="eyebrow">COMMUNITY HYGIENE CHECK</p>
+    <h2>Rate this vendor</h2>
+    <p class="muted">Rate only what you personally observed.</p>
+
+    <form id="reviewForm">
+      <input type="hidden" id="reviewVendorId">
+
+      <label>Clean / RO Water — 40%
+        <input type="range" name="water" min="1" max="5" value="4">
+      </label>
+
+      <label>Covered Food Display — 25%
+        <input type="range" name="covered" min="1" max="5" value="4">
+      </label>
+
+      <label>Glove / Headgear Usage — 20%
+        <input type="range" name="gloves" min="1" max="5" value="4">
+      </label>
+
+      <label>Surroundings Cleanliness — 15%
+        <input type="range" name="surroundings" min="1" max="5" value="4">
+      </label>
+
+      <label>Your observation
+        <textarea name="comment" placeholder="Write your observation..."></textarea>
+      </label>
+
+      <button type="submit" class="primary-btn full-btn">
+        Submit Review
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Map library first, then your JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+<!-- ChaatMap Auth State Sync -->
+<script>
+  (function() {
+    try {
+      const userStr = localStorage.getItem('chaatmap_user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        if (user && user.name) {
+          const topAuthText = document.getElementById('topAuthText');
+          const navAuthText = document.getElementById('navAuthText');
+          const topAuthBtn = document.getElementById('topAuthBtn');
+          const navAuthLink = document.getElementById('navAuthLink');
+          
+          if (topAuthText) topAuthText.textContent = 'Hi, ' + user.name.split(' ')[0];
+          if (navAuthText) navAuthText.textContent = user.name.split(' ')[0] + ' (Sign Out)';
+          
+          if (navAuthLink) {
+            navAuthLink.title = 'Click to log out';
+            navAuthLink.addEventListener('click', function(e) {
+              if (confirm('Log out from ChaatMap?')) {
+                localStorage.removeItem('chaatmap_user');
+                window.location.reload();
+              } else {
+                e.preventDefault();
+              }
+            });
+          }
+        }
+      }
+    } catch(e) {}
+  })();
+</script>
+
+</body>
+</html>
